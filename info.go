@@ -71,6 +71,16 @@ func ReadInfo() (DaemonInfo, error) {
 	return info, nil
 }
 
+// IsAlive checks whether the daemon process identified by PID is still running.
+// Use IsReachable for cross-namespace checks (e.g. host ↔ devcontainer), where
+// a PID from another namespace is meaningless.
+func (d DaemonInfo) IsAlive() bool {
+	if d.PID <= 0 {
+		return false
+	}
+	return IsProcessAlive(d.PID)
+}
+
 // IsReachable checks whether the daemon is accepting TCP connections at its
 // advertised address. This works across process namespaces (e.g. host ↔
 // devcontainer) where PID-based checks fail.
